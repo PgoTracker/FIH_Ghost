@@ -27,6 +27,32 @@ namespace FIHGhost
         internal static ConfigEntry<bool> RaceChallenges { get; private set; }
         internal static ConfigEntry<bool> ShowHud { get; private set; }
 
+        private UnityEngine.GameObject _host;
+        private static readonly System.Collections.Generic.List<UnityEngine.Object> Owned =
+            new System.Collections.Generic.List<UnityEngine.Object>();
+
+        internal static T Track<T>(T resource) where T : UnityEngine.Object
+        {
+            Owned.Add(resource);
+            return resource;
+        }
+
+        public override bool Unload()
+        {
+            if (_host != null)
+            {
+                _host.SetActive(false);
+                UnityEngine.Object.DestroyImmediate(_host);
+                _host = null;
+            }
+            foreach (var resource in Owned)
+                if (resource != null) UnityEngine.Object.DestroyImmediate(resource);
+            Owned.Clear();
+            GuiTheme.Shutdown();
+            new HarmonyLib.Harmony(Guid).UnpatchSelf();
+            return true;
+        }
+
         public override void Load()
         {
             Logger = Log;
@@ -59,7 +85,7 @@ namespace FIHGhost
             RestartWatcher.Install(new Harmony(Guid));
             ClassInjector.RegisterTypeInIl2Cpp<GhostBehaviour>();
 
-            var host = new GameObject("FIHGhost");
+            var host = _host = new GameObject("FIHGhost");
             Object.DontDestroyOnLoad(host);
             host.hideFlags = HideFlags.HideAndDontSave;
             host.AddComponent<GhostBehaviour>();

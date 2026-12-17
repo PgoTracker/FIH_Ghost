@@ -400,6 +400,9 @@ namespace FIHGhost
         /// <summary>Called when the game is closing: keeps both recordings.</summary>
         public void Shutdown()
         {
+            Practice.Exit();
+            StopPlayback();
+            Racer.OnSessionEnd();
             StopRecording("the game is closing");
             Session.End(GameAccess.Player, "the game is closing");
         }

@@ -7,7 +7,7 @@ namespace FIHGhost
     // everything here is drawn with private styles over runtime textures.
     public static class GuiTheme
     {
-        public static readonly Color Background = new Color(0.075f, 0.082f, 0.105f, 0.98f);
+        public static Color Background { get; } = new Color(0.075f, 0.082f, 0.105f, 0.98f);
         public static readonly Color Panel = new Color(0.115f, 0.125f, 0.16f, 1f);
         public static readonly Color PanelRaised = new Color(0.165f, 0.177f, 0.222f, 1f);
         public static readonly Color PanelHover = new Color(0.215f, 0.23f, 0.285f, 1f);
@@ -23,6 +23,11 @@ namespace FIHGhost
         public const float TITLE_H = 24f;
 
         private static Texture2D _rounded;
+        internal static void Shutdown()
+        {
+            if (_rounded != null) UnityEngine.Object.Destroy(_rounded);
+            _rounded = null;
+        }
         private static GUIStyle _panel, _windowStyle, _buttonText, _buttonTextBold, _fieldText, _windowTitle;
 
         // Empty window style: the frame (background + title bar) is drawn by WindowFrame.
